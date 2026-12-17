@@ -1,4 +1,4 @@
-use crate:: { import::*, Nurse, LocalNurse, NurseErr, NurseryStream };
+use crate::{ import::*, LocalNurse, Nurse, NurseErr, NurseryStream };
 
 
 /// The sender part of the nursery. Wraps an unbounded sender. Can be cloned.
@@ -12,13 +12,12 @@ use crate:: { import::*, Nurse, LocalNurse, NurseErr, NurseryStream };
 /// executor.
 //
 #[ cfg_attr( nightly, doc(cfg( feature = "implementation" )) ) ]
-//
 #[ derive( Debug ) ]
 //
 pub struct Nursery<S, Out>
 {
-	spawner     : S                                ,
-	tx          : UnboundedSender<JoinHandle<Out>> ,
+	spawner: S                                  ,
+	tx     : UnboundedSender< JoinHandle<Out> > ,
 }
 
 
@@ -28,8 +27,8 @@ impl<S, Out> Clone for Nursery<S, Out> where S: Clone
 	{
 		Self
 		{
-			spawner: self.spawner.clone() ,
-			tx     : self.tx     .clone() ,
+			spawner: self.spawner .clone() ,
+			tx     : self.tx      .clone() ,
 		}
 	}
 }
@@ -40,17 +39,12 @@ impl<S, Out> Nursery<S, Out>
 {
 	/// Create a new nursery. Returns a tuple of the sender part
 	/// and the stream of outputs.
-	///
-	pub fn new( spawner: S ) -> (Self, NurseryStream<Out>)
-
-		where Out: 'static
+	//
+	pub fn new( spawner: S ) -> (Self, NurseryStream<Out>) where Out: 'static
 	{
 		let (tx, rx) = unbounded();
 
-		(
-			Self{ spawner, tx }      ,
-			NurseryStream::new( rx ) ,
-		)
+		( Self { spawner, tx }, NurseryStream::new(rx) )
 	}
 
 
@@ -59,7 +53,11 @@ impl<S, Out> Nursery<S, Out>
 	//
 	pub fn nurse_handle( &self, handle: JoinHandle<Out> ) -> Result<(), NurseErr>
 	{
-		if self.tx.is_closed() { return Err( NurseErr::Closed ) }
+		if self.tx.is_closed()
+		{
+			return Err( NurseErr::Closed );
+		}
+
 
 		self.tx.unbounded_send( handle )?;
 
@@ -79,13 +77,21 @@ impl<S, Out> Nursery<S, Out>
 
 
 
-impl<S, Out> Nurse<Out> for Nursery<S, Out> where S: SpawnHandle<Out>, Out: 'static + Send
+impl<S, Out> Nurse<Out> for Nursery<S, Out>
+
+	where S  : SpawnHandle<Out> ,
+	      Out: 'static + Send   ,
+
 {
 	fn nurse_obj( &self, fut: FutureObj<'static, Out> ) -> Result<(), NurseErr>
 	{
-		if self.tx.is_closed() { return Err( NurseErr::Closed ) }
+		if self.tx.is_closed()
+		{
+			return Err( NurseErr::Closed );
+		}
 
-		let handle = self.spawner.spawn_handle_obj( fut )?;
+
+		let handle = self.spawner.spawn_handle_obj(fut)?;
 
 		self.tx.unbounded_send( handle )?;
 
@@ -95,13 +101,21 @@ impl<S, Out> Nurse<Out> for Nursery<S, Out> where S: SpawnHandle<Out>, Out: 'sta
 
 
 
-impl<S, Out> LocalNurse<Out> for Nursery<S, Out> where S: LocalSpawnHandle<Out>, Out: 'static
+impl<S, Out> LocalNurse<Out> for Nursery<S, Out>
+
+	where S  : LocalSpawnHandle<Out> ,
+	      Out: 'static               ,
+
 {
 	fn nurse_local_obj( &self, fut: LocalFutureObj<'static, Out> ) -> Result<(), NurseErr>
 	{
-		if self.tx.is_closed() { return Err( NurseErr::Closed ) }
+		if self.tx.is_closed()
+		{
+			return Err( NurseErr::Closed );
+		}
 
-		let handle = self.spawner.spawn_handle_local_obj( fut )?;
+
+		let handle = self.spawner.spawn_handle_local_obj(fut)?;
 
 		self.tx.unbounded_send( handle )?;
 
@@ -115,32 +129,37 @@ impl<S> Spawn for Nursery<S, ()> where S: SpawnHandle<()>
 {
 	fn spawn_obj( &self, fut: FutureObj<'static, ()> ) -> Result<(), SpawnError>
 	{
-		self.nurse_obj( fut ).map_err( |_| SpawnError::shutdown() )
+		self.nurse_obj(fut).map_err( |_| SpawnError::shutdown() )
 	}
 }
-
 
 
 impl<S> LocalSpawn for Nursery<S, ()> where S: LocalSpawnHandle<()>
 {
 	fn spawn_local_obj( &self, fut: LocalFutureObj<'static, ()> ) -> Result<(), SpawnError>
 	{
-		self.nurse_local_obj( fut ).map_err( |_| SpawnError::shutdown() )
+		self.nurse_local_obj(fut).map_err( |_| SpawnError::shutdown() )
 	}
 }
 
 
 
-impl<S, Out> Sink<FutureObj<'static, Out>> for Nursery<S, Out>
+impl<S, Out> Sink< FutureObj<'static, Out> > for Nursery<S, Out>
 
-	where S: SpawnHandle<Out>, Out: 'static + Send
+	where S  : SpawnHandle<Out> ,
+	      Out: 'static + Send   ,
 
 {
 	type Error = NurseErr;
 
-	fn poll_ready( self: Pin<&mut Self>, _cx: &mut Context<'_> ) -> Poll<Result<(), Self::Error>>
+
+	fn poll_ready( self: Pin<&mut Self>, _cx: &mut Context<'_> ) -> Poll< Result<(), Self::Error> >
 	{
-		if self.tx.is_closed() { return Err( NurseErr::Closed ).into() }
+		if self.tx.is_closed()
+		{
+			return Err( NurseErr::Closed ).into();
+		}
+
 
 		Poll::Ready( Ok(()) )
 	}
@@ -148,13 +167,17 @@ impl<S, Out> Sink<FutureObj<'static, Out>> for Nursery<S, Out>
 
 	fn start_send( self: Pin<&mut Self>, fut: FutureObj<'static, Out> ) -> Result<(), Self::Error>
 	{
-		if self.tx.is_closed() { return Err( NurseErr::Closed ) }
+		if self.tx.is_closed()
+		{
+			return Err( NurseErr::Closed );
+		}
 
-		self.nurse_obj( fut )
+
+		self.nurse_obj(fut)
 	}
 
 
-	fn poll_flush( self: Pin<&mut Self>, _cx: &mut Context<'_> ) -> Poll<Result<(), Self::Error>>
+	fn poll_flush( self: Pin<&mut Self>, _cx: &mut Context<'_> ) -> Poll< Result<(), Self::Error> >
 	{
 		Poll::Ready( Ok(()) )
 	}
@@ -163,7 +186,7 @@ impl<S, Out> Sink<FutureObj<'static, Out>> for Nursery<S, Out>
 	/// This is a no-op. If you want to disconnect, just drop this `Nursery`. If you want to
 	/// close the NurseryStream, call [`Nursery::close_nursery`].
 	//
-	fn poll_close( self: Pin<&mut Self>, _cx: &mut Context<'_> ) -> Poll<Result<(), Self::Error>>
+	fn poll_close( self: Pin<&mut Self>, _cx: &mut Context<'_> ) -> Poll< Result<(), Self::Error> >
 	{
 		self.close_nursery();
 
@@ -173,16 +196,22 @@ impl<S, Out> Sink<FutureObj<'static, Out>> for Nursery<S, Out>
 
 
 
-impl<S, Out> Sink<LocalFutureObj<'static, Out>> for Nursery<S, Out>
+impl<S, Out> Sink< LocalFutureObj<'static, Out> > for Nursery<S, Out>
 
-	where S: LocalSpawnHandle<Out>, Out: 'static
+	where S  : LocalSpawnHandle<Out> ,
+	      Out: 'static               ,
 
 {
 	type Error = NurseErr;
 
-	fn poll_ready( self: Pin<&mut Self>, _cx: &mut Context<'_> ) -> Poll<Result<(), Self::Error>>
+
+	fn poll_ready( self: Pin<&mut Self>, _cx: &mut Context<'_> ) -> Poll< Result<(), Self::Error> >
 	{
-		if self.tx.is_closed() { return Err( NurseErr::Closed ).into() }
+		if self.tx.is_closed()
+		{
+			return Err( NurseErr::Closed ).into();
+		}
+
 
 		Poll::Ready( Ok(()) )
 	}
@@ -190,13 +219,17 @@ impl<S, Out> Sink<LocalFutureObj<'static, Out>> for Nursery<S, Out>
 
 	fn start_send( self: Pin<&mut Self>, fut: LocalFutureObj<'static, Out> ) -> Result<(), Self::Error>
 	{
-		if self.tx.is_closed() { return Err( NurseErr::Closed ) }
+		if self.tx.is_closed()
+		{
+			return Err( NurseErr::Closed );
+		}
 
-		self.nurse_local_obj( fut )
+
+		self.nurse_local_obj(fut)
 	}
 
 
-	fn poll_flush( self: Pin<&mut Self>, _cx: &mut Context<'_> ) -> Poll<Result<(), Self::Error>>
+	fn poll_flush( self: Pin<&mut Self>, _cx: &mut Context<'_> ) -> Poll< Result<(), Self::Error> >
 	{
 		Poll::Ready( Ok(()) )
 	}
@@ -205,7 +238,7 @@ impl<S, Out> Sink<LocalFutureObj<'static, Out>> for Nursery<S, Out>
 	/// This is a no-op. If you want to disconnect, just drop this `Nursery`. If you want to
 	/// close the NurseryStream, call [`Nursery::close_nursery`].
 	//
-	fn poll_close( self: Pin<&mut Self>, _cx: &mut Context<'_> ) -> Poll<Result<(), Self::Error>>
+	fn poll_close( self: Pin<&mut Self>, _cx: &mut Context<'_> ) -> Poll< Result<(), Self::Error> >
 	{
 		self.close_nursery();
 
@@ -219,32 +252,36 @@ impl<S, Out> Timer for Nursery<S, Out> where S: Timer
 {
 	fn sleep( &self, dur: Duration ) -> BoxFuture<'static, ()>
 	{
-		self.spawner.sleep( dur )
+		self.spawner.sleep(dur)
 	}
 }
-
 
 
 impl<S, Out> TokioIo for Nursery<S, Out> where S: TokioIo {}
 
 
+impl<S, Out, R> SpawnBlocking<R> for Nursery<S, Out>
 
-impl<S, Out, R> SpawnBlocking<R> for Nursery<S, Out> where R: Send + 'static, S: SpawnBlocking<R>
+	where R: Send + 'static   ,
+	      S: SpawnBlocking<R> ,
+
 {
 	fn spawn_blocking<F>( &self, f: F ) -> BlockingHandle<R>
 
 		where F   : FnOnce() -> R + Send + 'static ,
-	         Self: Sized                          ,
+		      Self: Sized                          ,
+
 	{
 		self.spawner.spawn_blocking(f)
 	}
 
 
-	fn spawn_blocking_dyn( &self, f: Box< dyn FnOnce()->R + Send > ) -> BlockingHandle<R>
+	fn spawn_blocking_dyn( &self, f: Box< dyn FnOnce() -> R + Send > ) -> BlockingHandle<R>
 	{
 		self.spawner.spawn_blocking_dyn(f)
 	}
 }
+
 
 
 impl<S, Out> YieldNow for Nursery<S, Out> where S: YieldNow

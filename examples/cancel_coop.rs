@@ -31,25 +31,24 @@ mod common;
 
 use
 {
-	async_executors :: { AsyncStd                                                               } ,
-	async_nursery   :: { Nursery, Nurse, NurseExt                                               } ,
-	common          :: { DynResult, setup_tracing                                               } ,
-	futures_timer   :: { Delay                                                                  } ,
-	std             :: { time::Duration, sync::{ Arc, atomic::{ AtomicBool, Ordering::SeqCst }} } ,
-	tracing_crate   :: { info                                                                   } ,
+	async_executors :: { AsyncStd                                                                } ,
+	async_nursery   :: { Nurse, NurseExt, Nursery                                                } ,
+	common          :: { setup_tracing, DynResult                                                } ,
+	futures_timer   :: { Delay                                                                   } ,
+	std             :: { sync::{ atomic::{ AtomicBool, Ordering::SeqCst }, Arc }, time::Duration } ,
+	tracing_crate   :: { info                                                                    } ,
 };
 
 
-
-fn cancel_coop( amount: usize, nursery: impl Nurse<()>, cancel: Arc<AtomicBool>  ) -> DynResult<()>
+fn cancel_coop( amount: usize, nursery: impl Nurse<()>, cancel: Arc<AtomicBool> ) -> DynResult<()>
 {
 	for i in 1..=amount
 	{
 		nursery.nurse( slow(i, cancel.clone()) )?;
 	}
 
-	info!( "end of cancel_coop." );
 
+	info!( "end of cancel_coop." );
 	Ok(())
 }
 
@@ -65,6 +64,7 @@ async fn slow( i: usize, cancel: Arc<AtomicBool> )
 {
 	info!( "spawned slow: {}", i );
 
+
 	// Do an action i times, but respect a cancel request, checking it between
 	// each iteration.
 	//
@@ -76,8 +76,10 @@ async fn slow( i: usize, cancel: Arc<AtomicBool> )
 			return;
 		}
 
+
 		Delay::new( Duration::from_secs(1) ).await;
 	}
+
 
 	info!( "ended slow: {}", i );
 }
@@ -90,12 +92,14 @@ async fn main() -> DynResult<()>
 {
 	setup_tracing();
 
-	let (nursery, output) = Nursery::new( AsyncStd ); info!( "nursery created" );
+	let (nursery, output) = Nursery::new( AsyncStd );
+	info!( "nursery created" );
 
 	// cancel_coop will be able to spawn tasks that outlive it's own lifetime,
 	// and if its async, we can just spawn it on the nursery as well.
 	//
-	let cancel = Arc::new( AtomicBool::new( false ) );
+	let cancel = Arc::new( AtomicBool::new(false) );
+
 	cancel_coop( 5, nursery.clone(), cancel.clone() )?;
 
 	// cancel after 2 seconds.
@@ -109,7 +113,7 @@ async fn main() -> DynResult<()>
 	// the output, it can't know that we are done, unless we drop all senders or call
 	// `close_nursery`.
 	//
-	drop(nursery);
+	drop( nursery );
 
 	// main will wait for subtasks to do cleanup. Of course you could select this
 	// with a timeout.

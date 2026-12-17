@@ -19,16 +19,16 @@ mod common;
 use
 {
 	async_executors :: { AsyncStd                           } ,
-	async_nursery   :: { Nursery, Nurse, NurseExt, NurseErr } ,
-	common          :: { DynSendResult, setup_tracing       } ,
+	async_nursery   :: { Nurse, NurseErr, NurseExt, Nursery } ,
+	common          :: { setup_tracing, DynSendResult       } ,
 	futures_timer   :: { Delay                              } ,
-	std             :: { time::Duration                     } ,
+	std::time       :: { Duration                           } ,
 	tracing_crate   :: { info                               } ,
 };
 
 
 
-async fn cancel_coop_all( amount: usize, nursery: impl Nurse<DynSendResult<()>> ) -> DynSendResult<()>
+async fn cancel_coop_all( amount: usize, nursery: impl Nurse< DynSendResult<()> > ) -> DynSendResult<()>
 {
 	// We will stop spawning new subtasks when the nursery is closed.
 	//
@@ -40,14 +40,13 @@ async fn cancel_coop_all( amount: usize, nursery: impl Nurse<DynSendResult<()>> 
 
 			Err(e) =>
 			{
-				assert!(matches!( e, NurseErr::Closed ) );
-
+				assert!( matches!(e, NurseErr::Closed) );
 				info!( "cancel_coop_all doing it's cleanup before cancelling" );
-
 				return Ok(());
 			}
 		}
 	}
+
 
 	info!( "end of cancel_coop_all." );
 	Ok(())
@@ -60,11 +59,9 @@ async fn cancel_coop_all( amount: usize, nursery: impl Nurse<DynSendResult<()>> 
 async fn slow( i: usize ) -> DynSendResult<()>
 {
 	info!( "spawned slow: {}", i );
-
 	Delay::new( Duration::from_secs(3) ).await;
 
 	info!( "ended slow: {}", i );
-
 	Ok(())
 }
 
@@ -77,15 +74,15 @@ async fn main() -> DynSendResult<()>
 	setup_tracing();
 
 	let (nursery, mut output) = Nursery::new( AsyncStd );
+
 	info!( "nursery created" );
 
 	// cancel_coop_all will be able to spawn tasks that outlive it's own lifetime,
 	// and if its async, we can just spawn it on the nursery as well.
 	//
-	nursery.nurse( cancel_coop_all( 5, nursery.clone() ) )?;
+	nursery.nurse( cancel_coop_all(5, nursery.clone()) )?;
 
 	Delay::new( Duration::from_secs(2) ).await;
-
 
 	// This is necessary. Since we could keep spawning tasks even after starting to poll
 	// the output, it can't know that we are done, unless we drop all senders or call

@@ -29,19 +29,21 @@ mod common;
 use
 {
 	async_executors :: { AsyncStd                } ,
-	async_nursery   :: { Nursery, NurseExt       } ,
+	async_nursery   :: { NurseExt, Nursery       } ,
 	common          :: { setup_tracing           } ,
 	futures         :: { FutureExt, TryStreamExt } ,
 	futures_timer   :: { Delay                   } ,
-	std             :: { time::Duration          } ,
-	tracing_crate   :: { info, error             } ,
+	std::time       :: { Duration                } ,
+	tracing_crate   :: { error, info             } ,
 };
+
 
 
 async fn return_catch_unwind() -> std::thread::Result<()>
 {
-	let (nursery, mut output) = Nursery::new( AsyncStd ); info!( "nursery created" );
+	let (nursery, mut output) = Nursery::new( AsyncStd );
 
+	info!( "nursery created" );
 	nursery.nurse( slow()                 )?;
 	nursery.nurse( wrong().catch_unwind() )?;
 
@@ -52,14 +54,16 @@ async fn return_catch_unwind() -> std::thread::Result<()>
 	// Of course if an error happens, it wouldn't matter, but if no error happens it would
 	// make the while loop below hang indefinitely.
 	//
-	drop(nursery);
+	drop( nursery );
+
 
 	// Can't do it with TryFuture because we would need specialization.
 	// Use TryStreamExt. This will return as soon as an error happens in
 	// any spawned task and thus drop all the others when the current function
 	// returns.
 	//
-	while output.try_next().await?.is_some() {};
+	while output.try_next().await?.is_some() {}
+
 
 	unreachable!( "drop Nursery and NurseryStream" );
 }
@@ -71,14 +75,11 @@ async fn return_catch_unwind() -> std::thread::Result<()>
 async fn slow() -> std::thread::Result<()>
 {
 	info!( "spawned slow." );
-
 	Delay::new( Duration::from_secs(5) ).await;
 
 	error!( "I managed to stall you all." );
-
 	Ok(())
 }
-
 
 
 // This will return an error.
@@ -86,7 +87,6 @@ async fn slow() -> std::thread::Result<()>
 async fn wrong()
 {
 	info!( "spawned wrong." );
-
 	panic!( "I don't like waiting." )
 }
 
@@ -100,11 +100,12 @@ async fn main()
 
 	// log errors instead of returning them on the stderr.
 	//
-	std::panic::set_hook( Box::new( |e| error!( "{}", e ) ) );
+	std::panic::set_hook( Box::new(|e| error!( "{}", e )) );
 
 	for _ in 0..100
 	{
 		let err = return_catch_unwind().await;
+
 		assert!( err.is_err() );
 	}
 }

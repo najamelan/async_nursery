@@ -17,7 +17,6 @@ pub enum NurseErr
 }
 
 
-
 impl std::error::Error for NurseErr {}
 
 
@@ -27,28 +26,20 @@ impl std::fmt::Display for NurseErr
 	{
 		match &self
 		{
-			NurseErr::Spawn =>
-
-				write!( f, "The executor failed to spawn the provided task." ),
-
-			NurseErr::Closed =>
-
-				write!( f, "The nursery is closed and no longer accepts new tasks." ),
+			NurseErr::Spawn  => write!( f, "The executor failed to spawn the provided task."        ) ,
+			NurseErr::Closed => write!( f, "The nursery is closed and no longer accepts new tasks." ) ,
 		}
 	}
 }
 
 
-
-
-impl From< SpawnError > for NurseErr
+impl From<SpawnError> for NurseErr
 {
 	fn from( _: SpawnError ) -> NurseErr
 	{
 		NurseErr::Spawn
 	}
 }
-
 
 
 impl<T> From< TrySendError<T> > for NurseErr
@@ -60,12 +51,10 @@ impl<T> From< TrySendError<T> > for NurseErr
 }
 
 
-
-impl From< NurseErr > for Box<dyn std::any::Any + Send>
+impl From<NurseErr> for Box<dyn std::any::Any + Send>
 {
 	fn from( err: NurseErr ) -> Box<dyn std::any::Any + Send>
 	{
-		Box::new( err )
+		Box::new(err)
 	}
 }
-

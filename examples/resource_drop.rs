@@ -21,25 +21,28 @@ mod common;
 use
 {
 	async_executors :: { AsyncStd                     } ,
-	async_nursery   :: { Nursery, NurseExt            } ,
-	common          :: { DynSendResult, setup_tracing } ,
+	async_nursery   :: { NurseExt, Nursery            } ,
+	common          :: { setup_tracing, DynSendResult } ,
 	futures         :: { channel::mpsc, StreamExt     } ,
 	futures_timer   :: { Delay                        } ,
-	std             :: { time::Duration               } ,
+	std::time       :: { Duration                     } ,
 	tracing_crate   :: { info                         } ,
 };
 
 
 
-async fn resource_drop( senders: Vec<mpsc::UnboundedSender<()>> ) -> DynSendResult<()>
+async fn resource_drop( senders: Vec< mpsc::UnboundedSender<()> > ) -> DynSendResult<()>
 {
 	let (nursery, _output) = Nursery::new( AsyncStd );
+
 	info!( "nursery created" );
+
 
 	for tx in senders.into_iter()
 	{
-		nursery.nurse( slow( tx ) )?;
+		nursery.nurse( slow(tx) )?;
 	}
+
 
 	// Don't drop them before they are spawned.
 	//
@@ -56,14 +59,12 @@ async fn resource_drop( senders: Vec<mpsc::UnboundedSender<()>> ) -> DynSendResu
 async fn slow( tx: mpsc::UnboundedSender<()> ) -> DynSendResult<()>
 {
 	info!( "spawned slow" );
-
 	Delay::new( Duration::from_secs(60) ).await;
 
 	tx.unbounded_send(())?;
 
 	Ok(())
 }
-
 
 
 #[ async_std::main ]

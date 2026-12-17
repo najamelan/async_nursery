@@ -13,20 +13,22 @@ mod common;
 
 use
 {
-	async_executors :: { TokioCt, LocalSpawnHandle } ,
-	async_nursery   :: { Nursery, LocalNurseExt    } ,
-	common          :: { DynResult, setup_tracing  } ,
+	async_executors :: { LocalSpawnHandle, TokioCt } ,
+	async_nursery   :: { LocalNurseExt, Nursery    } ,
+	common          :: { setup_tracing, DynResult  } ,
 	futures         :: { TryStreamExt              } ,
 	futures_timer   :: { Delay                     } ,
-	std             :: { time::Duration, rc::Rc    } ,
-	tracing_crate   :: { info, error               } ,
+	std             :: { rc::Rc, time::Duration    } ,
+	tracing_crate   :: { error, info               } ,
 };
 
 
-async fn return_error( exec: impl LocalSpawnHandle<DynResult<()>> ) -> DynResult<()>
-{
-	let (nursery, mut output) = Nursery::new( exec ); info!( "nursery created" );
 
+async fn return_error( exec: impl LocalSpawnHandle< DynResult<()> > ) -> DynResult<()>
+{
+	let (nursery, mut output) = Nursery::new( exec );
+
+	info!( "nursery created" );
 	nursery.nurse_local( slow()  )?;
 	nursery.nurse_local( wrong() )?;
 
@@ -37,14 +39,16 @@ async fn return_error( exec: impl LocalSpawnHandle<DynResult<()>> ) -> DynResult
 	// Of course if an error happens, it wouldn't matter, but if no error happens it would
 	// make the while loop below hang indefinitely.
 	//
-	drop(nursery);
+	drop( nursery );
+
 
 	// Can't do it with TryFuture because we would need specialization.
 	// Use TryStreamExt. This will return as soon as an error happens in
 	// any spawned task and thus drop all the others when the current function
 	// returns.
 	//
-	while output.try_next().await?.is_some() {};
+	while output.try_next().await?.is_some() {}
+
 
 	unreachable!( "drop Nursery and NurseryStream" );
 }
@@ -56,15 +60,13 @@ async fn return_error( exec: impl LocalSpawnHandle<DynResult<()>> ) -> DynResult
 async fn slow() -> DynResult<()>
 {
 	info!( "spawned slow." );
-
 	let delay = Rc::new(5);
-	Delay::new( Duration::from_secs( *delay) ).await;
+
+	Delay::new( Duration::from_secs(*delay) ).await;
 
 	error!( "I managed to stall you all." );
-
 	Ok(())
 }
-
 
 
 // This will return an error.
@@ -72,10 +74,8 @@ async fn slow() -> DynResult<()>
 async fn wrong() -> DynResult<()>
 {
 	info!( "spawned wrong." );
-
 	Err( "I don't like waiting.".into() )
 }
-
 
 
 fn main() -> DynResult<()>
@@ -83,8 +83,7 @@ fn main() -> DynResult<()>
 	setup_tracing();
 
 	let exec = TokioCt::new()?;
-
-	let err = exec.block_on( return_error( exec.clone() ) );
+	let err  = exec.block_on( return_error(exec.clone()) );
 
 	assert!( err.is_err() );
 

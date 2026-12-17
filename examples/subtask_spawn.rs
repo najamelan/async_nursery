@@ -23,26 +23,25 @@ mod common;
 use
 {
 	async_executors :: { AsyncStd                     } ,
-	async_nursery   :: { Nursery, Nurse, NurseExt     } ,
-	common          :: { DynSendResult, setup_tracing } ,
+	async_nursery   :: { Nurse, NurseExt, Nursery     } ,
+	common          :: { setup_tracing, DynSendResult } ,
 	futures_timer   :: { Delay                        } ,
-	std             :: { time::Duration               } ,
+	std::time       :: { Duration                     } ,
 	tracing_crate   :: { info                         } ,
 };
 
 
-
-async fn subtask_spawn( amount: usize, nursery: impl Nurse<DynSendResult<()>> ) -> DynSendResult<()>
+async fn subtask_spawn( amount: usize, nursery: impl Nurse< DynSendResult<()> > ) -> DynSendResult<()>
 {
 	for i in 1..=amount
 	{
 		nursery.nurse( slow(i) )?;
 	}
 
+
 	info!( "end of subtask_spawn." );
 	Ok(())
 }
-
 
 
 // This wants to linger around for an entire minute...zzz
@@ -50,11 +49,9 @@ async fn subtask_spawn( amount: usize, nursery: impl Nurse<DynSendResult<()>> ) 
 async fn slow( i: usize ) -> DynSendResult<()>
 {
 	info!( "spawned slow: {}", i );
-
 	Delay::new( Duration::from_secs(3) ).await;
 
 	info!( "ended slow: {}", i );
-
 	Ok(())
 }
 
@@ -66,7 +63,9 @@ async fn main() -> DynSendResult<()>
 {
 	setup_tracing();
 
-	let (nursery, output) = Nursery::new( AsyncStd ); info!( "nursery created" );
+	let (nursery, output) = Nursery::new( AsyncStd );
+
+	info!( "nursery created" );
 
 	// subtask_spawn will be able to spawn tasks that outlive it's own lifetime,
 	// and if its async, we can just spawn it on the nursery as well.
@@ -77,7 +76,7 @@ async fn main() -> DynSendResult<()>
 	// the output, it can't know that we are done, unless we drop all senders or call
 	// `close_nursery`.
 	//
-	drop(nursery);
+	drop( nursery );
 
 	output.await;
 

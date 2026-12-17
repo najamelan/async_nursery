@@ -1,5 +1,4 @@
 #![ cfg( feature = "implementation" ) ]
-
 // Tested:
 //
 // ✔ return values
@@ -10,7 +9,10 @@
 #![ cfg(not( target_arch = "wasm32" )) ]
 
 mod common;
-use common::{ *, import::* };
+
+use common::{ import::*, * };
+
+
 
 // Basic usage within function.
 //
@@ -23,9 +25,15 @@ async fn in_method() -> DynSendResult<()>
 	nursery.nurse( async { 5 + 5 } )?;
 	nursery.nurse( async { 5 + 5 } )?;
 
-	drop(nursery);
+	drop( nursery );
 
-	let sum = output.fold( 0, |acc, x| async move { acc + x } ).await;
+
+	let sum = output.fold( 0, |acc, x| async move
+	{
+		acc + x
+
+	}).await;
+
 
 	assert_eq!( 20, sum );
 
@@ -33,18 +41,25 @@ async fn in_method() -> DynSendResult<()>
 }
 
 
+
 // Basic usage within function.
 //
-#[test] fn in_method_local() -> DynResult<()>
+#[ test ]
+//
+fn in_method_local() -> DynResult<()>
 {
 	let exec              = TokioCt::new()?;
 	let (nursery, output) = Nursery::new( exec.clone() );
 
 	nursery.nurse( async { 5 + 5 } )?;
 	nursery.nurse( async { 5 + 5 } )?;
-	drop(nursery);
 
-	let sum = exec.block_on( output.fold( 0, |acc, x| async move { acc + x } ) );
+	drop( nursery );
+
+	let sum = exec.block_on( output.fold(0, |acc, x| async move
+	{
+		acc + x
+	}));
 
 	assert_eq!( 20, sum );
 
@@ -60,12 +75,15 @@ async fn return_error() -> DynSendResult<()>
 	nursery.nurse( slow()  )?;
 	nursery.nurse( wrong() )?;
 
-	drop(nursery);
+	drop( nursery );
 
-	while output.try_next().await?.is_some() {};
+
+	while output.try_next().await?.is_some() {}
+
 
 	unreachable!( "drop Nursery and NurseryStream" );
 }
+
 
 
 async fn slow() -> DynSendResult<()>
@@ -80,7 +98,6 @@ async fn wrong() -> DynSendResult<()>
 {
 	Err( "I don't like waiting.".into() )
 }
-
 
 
 // early return on error.
