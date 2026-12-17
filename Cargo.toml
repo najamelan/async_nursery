@@ -118,7 +118,7 @@ required-features = ["not_wasm", "tracing"]
 default = ["not_wasm", "implementation"]
 implementation = ["futures", "async_executors"]
 not_wasm = []
-tracing = ["tracing-futures", "async_executors/tracing", "futures"]
+tracing = ["tracing-futures", "async_executors?/tracing", "futures"]
 
 [package]
 authors = ["Naja Melan <najamelan@autistici.org>"]

@@ -62,7 +62,7 @@ features:
 
   # Enable tracing instrumented support.
   #
-  tracing: [ tracing-futures, async_executors/tracing, futures ]
+  tracing: [ tracing-futures, "async_executors?/tracing", futures ]
 
   # Avoid compiling examples when doing wasm testing. You shouldn't need this in dependant crates.
   #
