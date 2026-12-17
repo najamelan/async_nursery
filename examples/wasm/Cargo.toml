@@ -8,7 +8,7 @@ wasm-bindgen-futures = "^0.4"
 
 [dependencies.async_executors]
 features = ["bindgen"]
-version = "^0.7"
+version = "^0.8"
 
 [dependencies.async_nursery]
 path = "../.."
@@ -27,6 +27,6 @@ path = "src/entrypoint.rs"
 
 [package]
 authors = ["Naja Melan <najamelan@autistici.org>"]
-edition = "2018"
+edition = "2024"
 name = "async_nursery_wasm_example"
 version = "0.1.0"
