@@ -6,7 +6,6 @@ use crate::{ import::* };
 /// to obtain the outputs of your tasks. You can await the [`Future`] implementation if
 /// you don't care about the outputs but just want to wait until all spawned tasks are done.
 //
-#[ derive( Debug ) ]
 #[ cfg_attr( nightly, doc(cfg( feature = "implementation" )) ) ]
 //
 pub struct NurseryStream<Out>
@@ -38,6 +37,22 @@ impl<Out> NurseryStream<Out>
 	{
 		self.rx.close();
 		self
+	}
+}
+
+
+
+// Written by hand, because derive would require `Out: Debug`.
+//
+impl<Out> fmt::Debug for NurseryStream<Out>
+{
+	fn fmt( &self, f: &mut fmt::Formatter<'_> ) -> fmt::Result
+	{
+		f.debug_struct( "NurseryStream" )
+
+			.field( "tasks"    , &self.unordered.len() )
+			.field( "rx_closed", &self.rx_closed       )
+			.finish()
 	}
 }
 

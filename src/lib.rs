@@ -55,9 +55,9 @@ mod import
 {
 	pub(crate) use
 	{
-		futures_channel::mpsc :: { TrySendError                          } ,
-		futures_task          :: { FutureObj, LocalFutureObj, SpawnError } ,
-		std                   :: { future::Future, rc::Rc, sync::Arc     } ,
+		futures_channel::mpsc :: { TrySendError                           } ,
+		futures_task          :: { FutureObj, LocalFutureObj, SpawnError  } ,
+		std                   :: { fmt, future::Future, rc::Rc, sync::Arc } ,
 	};
 
 

@@ -3,6 +3,7 @@
 //
 // ✔ Verify close_nursery works.
 // ✔ Sink: forward spawns the tasks, closing disconnects only that clone.
+// ✔ Debug doesn't require the output to be Debug.
 // ✔ Verify traits are all available on Nursery.
 //
 #![ cfg(not( target_arch = "wasm32" )) ]
@@ -86,4 +87,25 @@ async fn sink_close_disconnects_clone() -> DynResult<()>
 	assert_eq!( outputs, vec![1, 2, 4] );
 
 	Ok(())
+}
+
+
+
+// Debug doesn't require the output to be Debug.
+//
+#[ test ]
+//
+fn debug()
+{
+	struct NoDebug;
+	let (nursery, output) = Nursery::<_, NoDebug>::new( AsyncStd );
+
+	// The executor's own Debug output isn't ours to test.
+	//
+	let nursery = format!( "{nursery:?}" );
+
+	assert!( nursery.starts_with("Nursery { spawner: ") );
+	assert!( nursery.ends_with(", closed: false }")     );
+
+	assert_eq!( format!("{output:?}"), "NurseryStream { tasks: 0, rx_closed: false }" );
 }

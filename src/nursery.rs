@@ -15,12 +15,26 @@ use crate::{ import::*, LocalNurse, Nurse, NurseErr, NurseryStream };
 /// executor.
 //
 #[ cfg_attr( nightly, doc(cfg( feature = "implementation" )) ) ]
-#[ derive( Debug ) ]
 //
 pub struct Nursery<S, Out>
 {
 	spawner: S                                  ,
 	tx     : UnboundedSender< JoinHandle<Out> > ,
+}
+
+
+// Written by hand, because derive would require `Out: Debug`.
+//
+impl<S, Out> fmt::Debug for Nursery<S, Out> where S: fmt::Debug
+{
+	fn fmt( &self, f: &mut fmt::Formatter<'_> ) -> fmt::Result
+	{
+		f.debug_struct( "Nursery" )
+
+			.field( "spawner", &self.spawner        )
+			.field( "closed" , &self.tx.is_closed() )
+			.finish()
+	}
 }
 
 

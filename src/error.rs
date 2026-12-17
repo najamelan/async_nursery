@@ -21,9 +21,9 @@ pub enum NurseErr
 impl std::error::Error for NurseErr {}
 
 
-impl std::fmt::Display for NurseErr
+impl fmt::Display for NurseErr
 {
-	fn fmt( &self, f: &mut std::fmt::Formatter<'_> ) -> std::fmt::Result
+	fn fmt( &self, f: &mut fmt::Formatter<'_> ) -> fmt::Result
 	{
 		match &self
 		{
@@ -52,6 +52,9 @@ impl<T> From< TrySendError<T> > for NurseErr
 }
 
 
+/// Lets you use `?` on a `NurseErr` in a function that returns [`std::thread::Result`], like when the
+/// tasks are wrapped in `catch_unwind` (see the `return_catch_unwind` example).
+//
 impl From<NurseErr> for Box<dyn std::any::Any + Send>
 {
 	fn from( err: NurseErr ) -> Box<dyn std::any::Any + Send>
