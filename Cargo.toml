@@ -125,7 +125,7 @@ license = "Unlicense"
 name = "async_nursery"
 readme = "README.md"
 repository = "https://github.com/najamelan/async_nursery"
-version = "0.6.0"
+version = "0.7.0"
 
 [package.metadata]
 [package.metadata.docs]

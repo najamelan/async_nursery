@@ -76,14 +76,14 @@ With [cargo yaml](https://gitlab.com/storedbox/cargo-yaml):
 ```yaml
 dependencies:
 
-   async_nursery: ^0.6
+   async_nursery: ^0.7
 ```
 
 With Cargo.toml
 ```toml
 [dependencies]
 
-   async_nursery = "0.6"
+   async_nursery = "0.7"
 ```
 
 ### Upgrade
