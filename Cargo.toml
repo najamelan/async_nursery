@@ -12,7 +12,7 @@ rustc_version = "^0.4"
 [dependencies]
 [dependencies.async_executors]
 optional = true
-version = "^0.7"
+version = "^0.8"
 
 [dependencies.futures]
 default-features = false
@@ -36,7 +36,6 @@ version = "^0.2"
 
 [dev-dependencies]
 futures-timer = "^3"
-rand = "^0.8"
 
 [dev-dependencies.futures]
 default-features = true
@@ -49,7 +48,7 @@ version = "^1"
 [dev-dependencies.tracing-subscriber]
 default-features = false
 features = ["fmt", "env-filter"]
-version = "^0.3.5"
+version = "^0.3"
 
 [dev-dependencies.tracing_crate]
 package = "tracing"
@@ -148,20 +147,17 @@ wasm-bindgen-test = "^0.3"
 
 [target."cfg( target_arch = \"wasm32\" )".dev-dependencies.async_executors]
 features = ["bindgen"]
-version = "^0.7"
+version = "^0.8"
 
 [target."cfg( target_arch = \"wasm32\" )".dev-dependencies.futures-timer]
 features = ["wasm-bindgen"]
 version = "^3"
 
-[target."cfg( target_arch = \"wasm32\" )".dev-dependencies.getrandom]
-features = ["js"]
-version = "^0.2"
-
 [target."cfg(not( target_arch = \"wasm32\" ))"]
 [target."cfg(not( target_arch = \"wasm32\" ))".dev-dependencies]
-indicatif = "^0.17"
+indicatif = "^0.18"
 log = "^0.4"
+rand = "^0.10"
 
 [target."cfg(not( target_arch = \"wasm32\" ))".dev-dependencies.async-std]
 features = ["attributes"]
@@ -169,4 +165,4 @@ version = "^1"
 
 [target."cfg(not( target_arch = \"wasm32\" ))".dev-dependencies.async_executors]
 features = ["async_std", "tokio_ct", "tokio_tp"]
-version = "^0.7"
+version = "^0.8"

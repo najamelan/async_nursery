@@ -16,20 +16,20 @@ mod common;
 
 use
 {
-	async_executors :: { AsyncStd                                                  } ,
-	async_nursery   :: { NurseExt, Nursery                                         } ,
-	common          :: { DynResult                                                 } ,
-	futures         :: { future::ready, StreamExt                                  } ,
-	futures_timer   :: { Delay                                                     } ,
-	indicatif       :: { ProgressBar, ProgressStyle                                } ,
-	rand            :: { distributions::{ Distribution, Uniform }, thread_rng, Rng } ,
-	std::time       :: { Duration                                                  } ,
+	async_executors :: { AsyncStd                   } ,
+	async_nursery   :: { NurseExt, Nursery          } ,
+	common          :: { DynResult                  } ,
+	futures         :: { future::ready, StreamExt   } ,
+	futures_timer   :: { Delay                      } ,
+	indicatif       :: { ProgressBar, ProgressStyle } ,
+	rand            :: { RngExt                     } ,
+	std::time       :: { Duration                   } ,
 };
 
 
 async fn task( units_of_work: u64 ) -> u64
 {
-	let speed = thread_rng().gen_range( 10..1000 );
+	let speed = rand::rng().random_range( 10..1000 );
 
 	Delay::new( Duration::from_millis(units_of_work * speed) ).await;
 
@@ -43,16 +43,15 @@ async fn task( units_of_work: u64 ) -> u64
 async fn main() -> DynResult<()>
 {
 	const UNITS: u64 = 1000;
-	let     between = Uniform::from( 1..=10 );
-	let mut rng     = rand::thread_rng();
-	let mut pool    = UNITS;
+	let mut rng  = rand::rng();
+	let mut pool = UNITS;
 	let mut units_of_work;
 	let (nursery, output) = Nursery::new( AsyncStd );
 
 
 	while pool != 0
 	{
-		units_of_work = if pool <= 10 { pool } else { between.sample( &mut rng ) };
+		units_of_work = if pool <= 10 { pool } else { rng.random_range( 1..=10 ) };
 
 		nursery.nurse( task(units_of_work) )?;
 
