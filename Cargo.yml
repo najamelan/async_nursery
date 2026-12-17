@@ -35,7 +35,7 @@ package:
   keywords      : [ async, executor, futures ]
   categories    : [ asynchronous, concurrency ]
   license       : Unlicense
-  edition       : "2021"
+  edition       : "2024"
   exclude       : []
 
   metadata:
