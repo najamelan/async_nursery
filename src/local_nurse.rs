@@ -5,7 +5,7 @@ use crate::{ import::*, NurseErr };
 //
 pub trait LocalNurse<Out: 'static>
 {
-	/// Spawn a `!Send` future and store it's JoinHandle.
+	/// Spawn a `!Send` future and store its JoinHandle.
 	//
 	fn nurse_local_obj( &self, fut: LocalFutureObj<'static, Out> ) -> Result<(), NurseErr>;
 }
@@ -16,7 +16,7 @@ pub trait LocalNurse<Out: 'static>
 //
 pub trait LocalNurseExt<Out: 'static>: LocalNurse<Out>
 {
-	/// Spawn a `!Send` future and store it's JoinHandle.
+	/// Spawn a `!Send` future and store its JoinHandle.
 	//
 	fn nurse_local( &self, fut: impl Future<Output = Out> + 'static ) -> Result<(), NurseErr>;
 }

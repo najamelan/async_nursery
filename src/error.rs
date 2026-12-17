@@ -4,6 +4,7 @@ use crate::{ import::* };
 /// The error type for errors happening in _async_nursery_.
 //
 #[ derive( Clone, Copy, PartialEq, Eq, Debug ) ]
+#[ non_exhaustive ]
 //
 pub enum NurseErr
 {
