@@ -31,7 +31,7 @@
 				// Also note that the promise, when resolved, yields the wasm module's
 				// exports which is the same as importing the `*_bg` module in other
 				// modes
-				await init( './pkg/async_nursery_wasm_example_bg.wasm' );
+				await init( { module_or_path: './pkg/async_nursery_wasm_example_bg.wasm' } );
 			}
 
 			run();

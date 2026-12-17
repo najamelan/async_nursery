@@ -1,7 +1,7 @@
 # async_nursery
 
 [![standard-readme compliant](https://img.shields.io/badge/readme%20style-standard-brightgreen.svg?style=flat-square)](https://github.com/RichardLitt/standard-readme)
-[![Build Status](https://img.shields.io/github/checks-status/najamelan/async_nursery/master)](https://github.com/najamelan/async_nursery/actions)
+[![Build Status](https://github.com/najamelan/async_nursery/workflows/ci/badge.svg?branch=master)](https://github.com/najamelan/async_nursery/actions)
 [![Docs](https://docs.rs/async_nursery/badge.svg)](https://docs.rs/async_nursery)
 [![crates.io](https://img.shields.io/crates/v/async_nursery.svg)](https://crates.io/crates/async_nursery)
 
@@ -58,14 +58,14 @@ In Rust it is common to propagate errors up the call stack. If you spawn a task 
 - Can be backed by any executor that implements [`SpawnHandle`](https://docs.rs/async_executors/*/async_executors/trait.SpawnHandle.html) or [`LocalSpawnHandle`](https://docs.rs/async_executors/*/async_executors/trait.LocalSpawnHandle.html).
 - Cancels all running futures on dropping `NurseryStream`.
 - `Nursery` implements Sink for [`FutureObj`](https://docs.rs/futures/*/futures/task/struct.FutureObj.html) and/or [`LocalFutureObj`](https://docs.rs/futures/*/futures/task/struct.LocalFutureObj.html) as well as `Nurse` and `NurseExt`.
-- `Nursery` forwards async_executor traits from the wrapped executor. This works for `Timer`, `TokioIo`, `YieldNow` and `SpawnBlocking`. Note that when using `SpawnBlocking` like this, the nursery does not manage the tasks, it just let's you use the wrapped executor. 
+- `Nursery` forwards async_executor traits from the wrapped executor. This works for `Timer`, `TokioIo`, `YieldNow` and `SpawnBlocking`. Note that when using `SpawnBlocking` like this, the nursery does not manage the tasks, it just lets you use the wrapped executor. 
 
 
 ## Missing features
 
 - No API provided for **cooperative cancellation**. Since there is no support for that in `std::task::Context`, you must basically pass some cancellation token into a task __that needs to do cleanup and doesn't support being dropped at all await points__. Since it requires specific support of the spawned task, I leave this to the user. An example using an `AtomicBool` is included in the [examples directory](https://github.com/najamelan/async_nursery/blob/master/examples). The advantage is flexibility. You could cancel just certain tasks in the nursery and leave others running, or let the others be canceled by drop if they support it, etc. [Async drop](https://internals.rust-lang.org/t/asynchronous-destructors/11127) will most likely alleviate this pain one day, but it's not there yet.
 
-- No API is provided for running non-`'static` futures. This is not possible in safe rust because `std::mem::forget` could be used to leak the nursery and trick it to outlive it's parent stack frame, at which point it would hold an invalid reference. If you really want to go there, I suggest you look at the [_async-scoped_](https://docs.rs/async-scoped) crate which allows it by requiring you to use unsafe.
+- No API is provided for running non-`'static` futures. This is not possible in safe rust because `std::mem::forget` could be used to leak the nursery and trick it to outlive its parent stack frame, at which point it would hold an invalid reference. If you really want to go there, I suggest you look at the [_async-scoped_](https://docs.rs/async-scoped) crate which allows it by requiring you to use unsafe.
 
 
 ## Install
@@ -76,14 +76,14 @@ With [cargo yaml](https://gitlab.com/storedbox/cargo-yaml):
 ```yaml
 dependencies:
 
-   async_nursery: ^0.6
+   async_nursery: ^0.7
 ```
 
 With Cargo.toml
 ```toml
 [dependencies]
 
-   async_nursery = "0.6"
+   async_nursery = "0.7"
 ```
 
 ### Upgrade
@@ -93,9 +93,14 @@ Please check out the [changelog](https://github.com/najamelan/async_nursery/blob
 
 ### Dependencies
 
-This crate has few dependencies (_futures_ and _async_executors_). Cargo will automatically handle it's dependencies for you. You will have to choose executors from the _async_executors_ crate and set the correct feature on that crate to enable it.
+This crate has few dependencies (_futures_ and _async_executors_). Cargo will automatically handle its dependencies for you. You will have to choose executors from the _async_executors_ crate and set the correct feature on that crate to enable it.
 
-There are no optional features.
+Features:
+
+- `implementation` (default): the `Nursery` and `NurseryStream`. Without it you only get the traits (`Nurse`,
+  `NurseExt`, …), which sheds the _futures_ and _async_executors_ dependencies.
+- `tracing`: implement the traits on the tracing wrappers `Instrumented` and `WithDispatch` from _tracing-futures_.
+- `not_wasm` (default): only there so the examples don't build when testing on wasm, you don't need it.
 
 
 ### Security
@@ -161,11 +166,11 @@ Another possibility is using `collect` to gain a collection of all returned valu
 
 ### Panics
 
-Nursery has no special handling of panics. If your task panics, it depends on the executor what happens. Currently _tokio_ is different from other executors in that it will `catch_unwind` your spawned tasks. Other executors propagate the panic to the thread that awaits the `JoinHandle`s (eg. that awaits the `NurseryStream`). If you want a resilient application that works on all executors, use the `catch_unwind` combinator from the futures library. Again using `TryStreamExt::try_next` you can bail early if one task panics.
+Nursery has no special handling of panics. If your task panics, the panic propagates to the task that awaits the `JoinHandle`s from _async_executors_, so the one that awaits the `NurseryStream`. With _async-std_ the worker thread of the executor also unwinds. If you want a resilient application that works on all executors, use the `catch_unwind` combinator from the futures library. Again using `TryStreamExt::try_next` you can bail early if one task panics.
 
 ### Differences with FuturesUnordered
 
-`Nursery` and `NurseryStream` wrap a FuturesUnordered internally. The main feature this gives us is that it allows to us to start polling the stream of outputs and still continue to spawn more subtasks. `FuturesUnordered` has a very strict two phase API. First spawn, then get output. This allows us to use `NuseryStream` as a long-lived container. Eg. if you are going to spawn network requests, you can continuously listen to `NurseryStream` for errors that happened during processing while continuing to spawn further requests. Then when the connection closes, we want to stop processing outstanding requests for this connection. By dropping the `NurseryStream`, we can do that.
+`Nursery` and `NurseryStream` wrap a FuturesUnordered internally. The main feature this gives us is that it allows us to start polling the stream of outputs and still continue to spawn more subtasks. `FuturesUnordered` has a very strict two phase API. First spawn, then get output. This allows us to use `NurseryStream` as a long-lived container. Eg. if you are going to spawn network requests, you can continuously listen to `NurseryStream` for errors that happened during processing while continuing to spawn further requests. Then when the connection closes, we want to stop processing outstanding requests for this connection. By dropping the `NurseryStream`, we can do that.
 
 Further a few conveniences are added:
   - `Nursery` does the spawning for you, never need to handle `JoinHandle`s manually.
@@ -185,7 +190,7 @@ Please check out the [contribution guidelines](https://github.com/najamelan/asyn
 
 ### Testing
 
-`cargo test` and `rustup run nightly wasm-pack test --firefox --headless -- --features "implementation" --no-default-features`.
+`cargo test --all-features` and `wasm-pack test --firefox --headless -- --no-default-features --features implementation`. The `ci` directory has the scripts CI runs.
 
 
 ### Code of conduct

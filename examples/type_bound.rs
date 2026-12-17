@@ -5,12 +5,13 @@
 
 use
 {
+	async_executors :: { JoinHandle, SpawnHandle, SpawnHandleExt } ,
+	async_nursery   :: { Nurse, NurseExt, Nursery, NurseryStream } ,
 	futures         :: { StreamExt                               } ,
-	async_nursery   :: { Nursery, NurseryStream, Nurse, NurseExt } ,
-	async_executors :: { SpawnHandle, SpawnHandleExt, JoinHandle } ,
 };
 
-type DynResult<T> = Result<T, Box< dyn std::error::Error + Send + Sync + 'static >>;
+
+type DynResult<T> = Result< T, Box<dyn std::error::Error + Send + Sync + 'static> >;
 
 
 // This basically guarantees that when the connection dies, and this Connection
@@ -29,24 +30,22 @@ type DynResult<T> = Result<T, Box< dyn std::error::Error + Send + Sync + 'static
 //
 pub struct Connection
 {
-	nursery: Box< dyn Nurse< DynResult<()> > + Send > ,
-	_handle: JoinHandle<DynResult<()>>                ,
+	nursery: Box       < dyn Nurse< DynResult<()> > + Send > ,
+	_handle: JoinHandle< DynResult<()>                     > ,
 }
+
+
 
 impl Connection
 {
-	pub fn new( exec: impl SpawnHandle<DynResult<()>> + Clone + Send + 'static ) -> DynResult<Self>
+	pub fn new( exec: impl SpawnHandle< DynResult<()> > + Clone + Send + 'static ) -> DynResult<Self>
 	{
 		let (nursery, nursery_stream) = Nursery::new( exec.clone() );
+		let _handle                   = exec.spawn_handle( Self::listen_request_errors(nursery_stream) )?;
 
-		let _handle = exec.spawn_handle( Self::listen_request_errors( nursery_stream ) )?;
-
-		Ok( Self
-		{
-			nursery: Box::new( nursery ) ,
-			_handle                      ,
-		})
+		Ok( Self { nursery: Box::new( nursery ), _handle } )
 	}
+
 
 	async fn listen_request_errors( mut nursery_stream: NurseryStream< DynResult<()> > ) -> DynResult<()>
 	{
@@ -55,17 +54,25 @@ impl Connection
 			let _ = res.map_err( |e| /* handle error*/ e );
 		}
 
+
 		Ok(())
 	}
+
 
 
 	pub fn process( &self ) -> DynResult<()>
 	{
 		let _disconnect = false;
 
-		while todo!() // let Some( request ) = incoming.next().await
+
+		while todo!()
+		// let Some( request ) = incoming.next().await
 		{
-			self.nursery.nurse( async { /*process a request*/ Ok(()) } )?;
+			self.nursery.nurse( async
+			{
+				/*process a request*/
+				Ok(())
+			})?;
 
 			// now if the connection goes away and the Connection object get's
 			// dropped, the nursery will be dropped and any pending tasks spawned
@@ -74,6 +81,7 @@ impl Connection
 			//
 			if _disconnect { break }
 		}
+
 
 		Ok(())
 	}

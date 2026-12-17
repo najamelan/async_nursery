@@ -10,5 +10,7 @@ set -x
 
 # only works on nightly because of features like doc_cfg and external_doc
 #
+export RUSTDOCFLAGS="-D warnings"
+
 cargo doc --all-features --no-deps
-cargo test --doc
+cargo test --all-features --doc

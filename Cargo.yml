@@ -9,9 +9,10 @@ package:
   # - Update CHANGELOG.md.
   # - Update version numbers in Cargo.yml, Cargo.toml, install section of readme.
   #
+  # - `caf` (format with the structural rustfmt fork, see CONTRIBUTING.md) and review the diff.
   # - `touch **.rs && cargo +nightly clippy --tests --examples --benches --all-features`
-  # - `cargo outdated --root-deps-only`
   # - `cargo update`
+  # - `cargo outdated --root-deps-only`
   # - `cargo udeps --all-targets --all-features`
   # - `cargo audit`
   # - `cargo crev crate verify --show-all --recursive` and review.
@@ -25,7 +26,7 @@ package:
   # - `git tag x.x.x` with version number.
   # - `git push && git push --tags`
   #
-  version       : 0.6.0
+  version       : 0.7.0
   name          : async_nursery
   authors       : [ Naja Melan <najamelan@autistici.org> ]
   description   : Primitive for structured concurrency
@@ -35,7 +36,7 @@ package:
   keywords      : [ async, executor, futures ]
   categories    : [ asynchronous, concurrency ]
   license       : Unlicense
-  edition       : "2021"
+  edition       : "2024"
   exclude       : []
 
   metadata:
@@ -44,11 +45,6 @@ package:
         all-features: true
         targets     : []
 
-
-badges:
-
-  maintenance : { status     : actively-developed      }
-  travis-ci   : { repository : najamelan/async_nursery }
 
 
 features:
@@ -62,7 +58,7 @@ features:
 
   # Enable tracing instrumented support.
   #
-  tracing: [ tracing-futures, async_executors/tracing, futures ]
+  tracing: [ tracing-futures, "async_executors?/tracing", futures ]
 
   # Avoid compiling examples when doing wasm testing. You shouldn't need this in dependant crates.
   #
@@ -77,7 +73,7 @@ dependencies:
   futures-channel: { version: ^0.3, default-features: false, features: [ std ] }
   futures-task   : { version: ^0.3, default-features: false, features: [ alloc ] }
   futures        : { version: ^0.3, default-features: false, optional: true }
-  async_executors: { version: ^0.7, optional: true }
+  async_executors: { version: ^0.8, optional: true }
   tracing-futures: { version: ^0.2, optional: true, features: [futures-03] }
 
 
@@ -88,8 +84,7 @@ dev-dependencies:
   tokio             : { version: ^1, features: [ sync ] }
   futures           : { version: ^0.3, default-features: true }
   futures-timer     : ^3
-  rand              : ^0.8
-  tracing-subscriber: { version: ^0.3.5, default-features: false, features: [ fmt, env-filter ] }
+  tracing-subscriber: { version: ^0.3, default-features: false, features: [ fmt, env-filter ] }
   tracing_crate     : { version: ^0.1, package: tracing }
 
 
@@ -99,20 +94,20 @@ target:
 
     dev-dependencies:
 
-      async_executors: { version: ^0.7, features: [ async_std, tokio_ct, tokio_tp ] }
+      async_executors: { version: ^0.8, features: [ async_std, tokio_ct, tokio_tp ] }
       async-std      : { version: ^1, features: [ attributes ] }
-      indicatif      : ^0.17
+      indicatif      : ^0.18
       log            : ^0.4
+      # Only for an example, so it doesn't need to build for wasm.
+      #
+      rand           : ^0.10
 
 
   'cfg( target_arch = "wasm32" )':
 
     dev-dependencies:
 
-      async_executors  : { version: ^0.7, features: [ bindgen ]      }
-      # This is required as its a dependency of rand and they don't support wasm
-      # out of the box. Prob need to keep at same version as rand depends on.
-      getrandom        : { version: ^0.2, features: [ js ]           }
+      async_executors  : { version: ^0.8, features: [ bindgen ]      }
       futures-timer    : { version: ^3  , features: [ wasm-bindgen ] }
       wasm-bindgen-test: ^0.3
 

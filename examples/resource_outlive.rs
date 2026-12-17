@@ -29,13 +29,12 @@ mod common;
 use
 {
 	async_executors :: { AsyncStd                 } ,
-	async_nursery   :: { Nursery, Nurse, NurseExt } ,
-	common          :: { DynResult, setup_tracing } ,
+	async_nursery   :: { Nurse, NurseExt, Nursery } ,
+	common          :: { setup_tracing, DynResult } ,
 	futures_timer   :: { Delay                    } ,
-	std             :: { time::Duration           } ,
+	std::time       :: { Duration                 } ,
 	tracing_crate   :: { info                     } ,
 };
-
 
 
 fn resource_outlive( amount: usize, nursery: impl Nurse<()> ) -> DynResult<()>
@@ -45,10 +44,10 @@ fn resource_outlive( amount: usize, nursery: impl Nurse<()> ) -> DynResult<()>
 		nursery.nurse( slow(i) )?;
 	}
 
+
 	info!( "end of resource_outlive." );
 	Ok(())
 }
-
 
 
 // This wants to linger around for an entire 3 seconds...zzz
@@ -56,7 +55,6 @@ fn resource_outlive( amount: usize, nursery: impl Nurse<()> ) -> DynResult<()>
 async fn slow( i: usize )
 {
 	info!( "spawned slow: {}", i );
-
 	Delay::new( Duration::from_secs(3) ).await;
 
 	info!( "ended slow: {}", i );
@@ -70,7 +68,9 @@ async fn main() -> DynResult<()>
 {
 	setup_tracing();
 
-	let (nursery, output) = Nursery::new( AsyncStd ); info!( "nursery created" );
+	let (nursery, output) = Nursery::new( AsyncStd );
+
+	info!( "nursery created" );
 
 	// resource_outlive will be able to spawn tasks that outlive it's own lifetime,
 	// and if its async, we can just spawn it on the nursery as well.
@@ -81,7 +81,7 @@ async fn main() -> DynResult<()>
 	// the output, it can't know that we are done, unless we drop all senders or call
 	// `close_nursery`.
 	//
-	drop(nursery);
+	drop( nursery );
 
 	output.await;
 

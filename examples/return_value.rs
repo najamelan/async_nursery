@@ -11,10 +11,11 @@ mod common;
 use
 {
 	async_executors :: { AsyncStd                 } ,
-	async_nursery   :: { Nursery, Nurse, NurseExt } ,
+	async_nursery   :: { Nurse, NurseExt, Nursery } ,
 	common          :: { DynResult                } ,
 	futures         :: { StreamExt                } ,
 };
+
 
 
 // This function will spawn tasks, but guarantee that when it returns all
@@ -28,32 +29,37 @@ async fn return_value() -> DynResult<usize>
 {
 	let (nursery, output) = Nursery::new( AsyncStd );
 
-	nursery.nurse( produce_value () )?;
+	nursery.nurse( produce_value()  )?;
 	nursery.nurse( produce_value2() )?;
-
-
 	produce_value3( &nursery )?;
 
-	drop(nursery);
+	drop( nursery );
+
 
 	// Accumulate all the values from spawned tasks.
 	//
-	let sum = output.fold( 0, |acc, x| async move {	acc + x } ).await;
+	let sum = output.fold( 0, |acc, x| async move
+	{
+		acc + x
 
-	Ok( sum )
+	}).await;
+
+
+	Ok(sum)
 }
 
 
-async fn produce_value () -> usize {  5 }
+async fn produce_value() -> usize { 5 }
 async fn produce_value2() -> usize { 10 }
+
 
 fn produce_value3( nursery: &(impl Nurse<usize> + Send + 'static) ) -> DynResult<()>
 {
-	nursery.nurse( produce_value () )?;
+	nursery.nurse( produce_value()  )?;
 	nursery.nurse( produce_value2() )?;
+
 	Ok(())
 }
-
 
 
 #[ async_std::main ]

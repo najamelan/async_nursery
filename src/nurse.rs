@@ -1,18 +1,18 @@
 use crate::{ import::*, NurseErr };
 
 
-/// Implementors provide the possiblity to nurse futures. Technically this means
+/// Implementors provide the possibility to nurse futures. Technically this means
 /// you can spawn on this object without the tasks having to return `()` but still
 /// you get no [`JoinHandle`](async_executors::JoinHandle).
 ///
 /// Semantically this means it will manage the `JoinHandle`s for you.
 ///
-/// There is a blanket impl extenstion trait [`NurseExt`] so you can spawn futures
+/// There is a blanket impl extension trait [`NurseExt`] so you can spawn futures
 /// directly without having to create the `FutureObj` yourself.
 //
 pub trait Nurse<Out: 'static + Send>
 {
-	/// Spawn a future and store it's JoinHandle.
+	/// Spawn a future and store its JoinHandle.
 	//
 	fn nurse_obj( &self, fut: FutureObj<'static, Out> ) -> Result<(), NurseErr>;
 }
@@ -21,18 +21,15 @@ pub trait Nurse<Out: 'static + Send>
 /// Extension trait that allows passing in a future directly. Does the conversion to [`FutureObj`]
 /// for you.
 //
-pub trait NurseExt<Out: 'static + Send> : Nurse<Out>
+pub trait NurseExt<Out: 'static + Send>: Nurse<Out>
 {
-	/// Spawn a future and store it's JoinHandle.
+	/// Spawn a future and store its JoinHandle.
 	//
 	fn nurse( &self, fut: impl Future<Output = Out> + Send + 'static ) -> Result<(), NurseErr>;
 }
 
 
-impl<T, Out> Nurse<Out> for &T
-
-	where T  : Nurse<Out> + ?Sized ,
-	      Out: 'static + Send      ,
+impl<T, Out> Nurse<Out> for &T where T: Nurse<Out> + ?Sized, Out: 'static + Send
 {
 	fn nurse_obj( &self, future: FutureObj<'static, Out> ) -> Result<(), NurseErr>
 	{
@@ -41,10 +38,7 @@ impl<T, Out> Nurse<Out> for &T
 }
 
 
-impl<T, Out> Nurse<Out> for &mut T
-
-	where T  : Nurse<Out> + ?Sized ,
-	      Out: 'static + Send      ,
+impl<T, Out> Nurse<Out> for &mut T where T: Nurse<Out> + ?Sized, Out: 'static + Send
 {
 	fn nurse_obj( &self, future: FutureObj<'static, Out> ) -> Result<(), NurseErr>
 	{
@@ -53,10 +47,7 @@ impl<T, Out> Nurse<Out> for &mut T
 }
 
 
-impl<T, Out> Nurse<Out> for Box<T>
-
-	where T  : Nurse<Out> + ?Sized ,
-	      Out: 'static + Send      ,
+impl<T, Out> Nurse<Out> for Box<T> where T: Nurse<Out> + ?Sized, Out: 'static + Send
 {
 	fn nurse_obj( &self, future: FutureObj<'static, Out> ) -> Result<(), NurseErr>
 	{
@@ -65,10 +56,7 @@ impl<T, Out> Nurse<Out> for Box<T>
 }
 
 
-impl<T, Out> Nurse<Out> for Arc<T>
-
-	where T  : Nurse<Out> + ?Sized ,
-	      Out: 'static + Send      ,
+impl<T, Out> Nurse<Out> for Arc<T> where T: Nurse<Out> + ?Sized, Out: 'static + Send
 {
 	fn nurse_obj( &self, future: FutureObj<'static, Out> ) -> Result<(), NurseErr>
 	{
@@ -77,10 +65,7 @@ impl<T, Out> Nurse<Out> for Arc<T>
 }
 
 
-impl<T, Out> Nurse<Out> for Rc<T>
-
-	where T  : Nurse<Out> + ?Sized ,
-	      Out: 'static + Send      ,
+impl<T, Out> Nurse<Out> for Rc<T> where T: Nurse<Out> + ?Sized, Out: 'static + Send
 {
 	fn nurse_obj( &self, future: FutureObj<'static, Out> ) -> Result<(), NurseErr>
 	{
@@ -89,14 +74,10 @@ impl<T, Out> Nurse<Out> for Rc<T>
 }
 
 
-impl<T, Out> NurseExt<Out> for T
-
-	where T  : Nurse<Out> + ?Sized ,
-	      Out: 'static + Send      ,
+impl<T, Out> NurseExt<Out> for T where T: Nurse<Out> + ?Sized, Out: 'static + Send
 {
 	fn nurse( &self, future: impl Future<Output = Out> + Send + 'static ) -> Result<(), NurseErr>
 	{
-		self.nurse_obj( FutureObj::new( Box::new(future) ) )
+		self.nurse_obj( FutureObj::new(Box::new(future)) )
 	}
 }
-

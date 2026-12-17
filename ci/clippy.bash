@@ -9,3 +9,4 @@ set -e
 set -x
 
 cargo clippy --tests --examples --benches --all-features -- -D warnings
+cargo clippy --target wasm32-unknown-unknown --tests --no-default-features --features "implementation tracing" -- -D warnings

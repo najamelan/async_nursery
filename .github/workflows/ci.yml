@@ -11,18 +11,19 @@ jobs:
     steps:
 
       - name: Install latest stable Rust
-        uses: actions-rs/toolchain@v1
+        uses: dtolnay/rust-toolchain@stable
         with:
-            toolchain: stable
-            override: true
-            components: clippy
+          components: clippy
 
 
       - name: Checkout crate
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       - name: Run tests
-        run : ci/test.bash
+        run : bash ci/test.bash
+
+      - name: Check semver
+        uses: obi1kenobi/cargo-semver-checks-action@v2
 
 
   linux-nightly:
@@ -30,18 +31,23 @@ jobs:
     name: Linux Rust Nightly
     runs-on: ubuntu-latest
 
+    # Needed for the codecov upload with OIDC instead of a token.
+    #
+    permissions:
+      contents: read
+      id-token: write
+
     steps:
 
       - name: Install latest nightly Rust
-        uses: actions-rs/toolchain@v1
+        uses: dtolnay/rust-toolchain@nightly
         with:
-            toolchain: nightly
-            override: true
-            components: clippy
+          components: clippy
+          targets   : wasm32-unknown-unknown
 
 
       - name: Checkout crate
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
 
       - name: Run clippy
@@ -56,21 +62,27 @@ jobs:
         run : bash ci/test.bash
 
 
-      - name: Install cargo-tarpaulin binary crate
-        uses: actions-rs/install@v0.1
+      - name: Install cargo-tarpaulin and wasm-pack
+        uses: taiki-e/install-action@v2
         with:
-          crate: cargo-tarpaulin
-          version: latest
-          use-tool-cache: true
+          tool: cargo-tarpaulin,wasm-pack
 
+      # All features, so the tracing impls get measured too.
+      #
       - name: Run cargo-tarpaulin
-        run : |
-          cargo tarpaulin --out Xml
+        run : cargo tarpaulin --all-features --out Xml
 
       - name: Upload to codecov.io
-        uses: codecov/codecov-action@v1.5.2
+        uses: codecov/codecov-action@v7
+        with:
+          use_oidc: true
+
+
+      - name: Run tests on wasm
+        run : bash ci/wasm.bash
+
 
       - name: Run cargo-deny
         uses: EmbarkStudios/cargo-deny-action@v2
-
-
+        with:
+          rust-version: stable

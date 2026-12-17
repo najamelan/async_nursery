@@ -3,7 +3,7 @@ package:
   name    : async_nursery_wasm_example
   version : 0.1.0
   authors : [ Naja Melan <najamelan@autistici.org> ]
-  edition : '2018'
+  edition : '2024'
 
 
 lib:
@@ -14,7 +14,7 @@ lib:
 
 dependencies:
 
-  async_executors   : { version: ^0.7, features: [ bindgen ] }
+  async_executors   : { version: ^0.8, features: [ bindgen ] }
   async_nursery     : { path: ../.. }
   futures-timer     : { version: ^3, features: [ wasm-bindgen ] }
 

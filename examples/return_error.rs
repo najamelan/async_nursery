@@ -14,19 +14,21 @@ mod common;
 use
 {
 	async_executors :: { AsyncStd                     } ,
-	async_nursery   :: { Nursery, NurseExt            } ,
-	common          :: { DynSendResult, setup_tracing } ,
+	async_nursery   :: { NurseExt, Nursery            } ,
+	common          :: { setup_tracing, DynSendResult } ,
 	futures         :: { TryStreamExt                 } ,
 	futures_timer   :: { Delay                        } ,
-	std             :: { time::Duration               } ,
-	tracing_crate   :: { info, error                  } ,
+	std::time       :: { Duration                     } ,
+	tracing_crate   :: { error, info                  } ,
 };
+
 
 
 async fn return_error() -> DynSendResult<()>
 {
-	let (nursery, mut output) = Nursery::new( AsyncStd ); info!( "nursery created" );
+	let (nursery, mut output) = Nursery::new( AsyncStd );
 
+	info!( "nursery created" );
 	nursery.nurse( slow()  )?;
 	nursery.nurse( wrong() )?;
 
@@ -37,7 +39,8 @@ async fn return_error() -> DynSendResult<()>
 	// Of course if an error happens, it wouldn't matter, but if no error happens it would
 	// make the while loop below hang indefinitely.
 	//
-	drop(nursery);
+	drop( nursery );
+
 
 	// Can't do it with TryFuture because we would need specialization.
 	// Use TryStreamExt. This will return as soon as an error happens in
@@ -49,7 +52,8 @@ async fn return_error() -> DynSendResult<()>
 	// the `?` operator to return early and when the function returns the NurseryStream
 	// get's dropped.
 	//
-	while output.try_next().await?.is_some() {};
+	while output.try_next().await?.is_some() {}
+
 
 	unreachable!( "drop Nursery and NurseryStream" );
 }
@@ -61,14 +65,11 @@ async fn return_error() -> DynSendResult<()>
 async fn slow() -> DynSendResult<()>
 {
 	info!( "spawned slow." );
-
 	Delay::new( Duration::from_secs(5) ).await;
 
 	error!( "I managed to stall you all." );
-
 	Ok(())
 }
-
 
 
 // This will return an error.
@@ -76,10 +77,8 @@ async fn slow() -> DynSendResult<()>
 async fn wrong() -> DynSendResult<()>
 {
 	info!( "spawned wrong." );
-
 	Err( "I don't like waiting.".into() )
 }
-
 
 
 #[ async_std::main ]

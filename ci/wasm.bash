@@ -10,10 +10,7 @@ set -x
 
 export RUSTFLAGS="-D warnings"
 
-# --no-default-features is needed to turn of notwasm so this won't try to compile examples
-# features don't work in wasm-pack, so using cargo test directly here
+# --no-default-features turns off not_wasm, so the examples, which don't build for wasm, are skipped.
 #
-wasm-pack test --firefox --headless -- --no-default-features
-wasm-pack test --firefox --headless -- --no-default-features --features spawn_handle
-wasm-pack test --firefox --headless -- --no-default-features --features bindgen
-wasm-pack test --firefox --headless -- --no-default-features --features "spawn_handle bindgen"
+wasm-pack test --headless --firefox -- --no-default-features --features implementation
+wasm-pack test --headless --firefox -- --no-default-features --features "implementation tracing"

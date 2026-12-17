@@ -22,10 +22,10 @@ mod common;
 use
 {
 	async_executors :: { AsyncStd, TimerExt           } ,
-	async_nursery   :: { Nursery, NurseExt            } ,
-	common          :: { DynSendResult, setup_tracing } ,
+	async_nursery   :: { NurseExt, Nursery            } ,
+	common          :: { setup_tracing, DynSendResult } ,
 	futures_timer   :: { Delay                        } ,
-	std             :: { time::Duration               } ,
+	std::time       :: { Duration                     } ,
 	tracing_crate   :: { info                         } ,
 };
 
@@ -33,20 +33,24 @@ use
 
 async fn resource_await( amount: usize ) -> DynSendResult<()>
 {
-	let (nursery, output) = Nursery::new( AsyncStd ); info!( "nursery created" );
+	let (nursery, output) = Nursery::new( AsyncStd );
+	info!( "nursery created" );
 	let delay = Duration::from_secs(2);
+
 
 	for i in 0..amount
 	{
 		let task = nursery.timeout( delay, slow(i) );
+
 		nursery.nurse( task )?;
 	}
+
 
 	// This is necessary. Since we could keep spawning tasks even after starting to poll
 	// the output, it can't know that we are done, unless we drop all senders or call
 	// `close_nursery`. If we don't, the await below deadlocks.
 	//
-	drop(nursery);
+	drop( nursery );
 
 	// Resolves when all spawned tasks are done.
 	//
@@ -61,14 +65,11 @@ async fn resource_await( amount: usize ) -> DynSendResult<()>
 async fn slow( seconds: usize ) -> DynSendResult<()>
 {
 	info!( "spawned slow {}", seconds );
-
 	Delay::new( Duration::from_secs(seconds as u64) ).await;
 
 	info!( "completed slow {}", seconds );
-
 	Ok(())
 }
-
 
 
 #[ async_std::main ]
@@ -77,7 +78,7 @@ async fn main() -> DynSendResult<()>
 {
 	setup_tracing();
 
-	resource_await( 5 ).await?;
+	resource_await(5).await?;
 
 	Ok(())
 }
