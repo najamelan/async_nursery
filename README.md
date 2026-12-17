@@ -1,7 +1,7 @@
 # async_nursery
 
 [![standard-readme compliant](https://img.shields.io/badge/readme%20style-standard-brightgreen.svg?style=flat-square)](https://github.com/RichardLitt/standard-readme)
-[![Build Status](https://img.shields.io/github/checks-status/najamelan/async_nursery/master)](https://github.com/najamelan/async_nursery/actions)
+[![Build Status](https://github.com/najamelan/async_nursery/workflows/ci/badge.svg?branch=master)](https://github.com/najamelan/async_nursery/actions)
 [![Docs](https://docs.rs/async_nursery/badge.svg)](https://docs.rs/async_nursery)
 [![crates.io](https://img.shields.io/crates/v/async_nursery.svg)](https://crates.io/crates/async_nursery)
 

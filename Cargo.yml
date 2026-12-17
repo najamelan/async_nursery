@@ -9,9 +9,10 @@ package:
   # - Update CHANGELOG.md.
   # - Update version numbers in Cargo.yml, Cargo.toml, install section of readme.
   #
+  # - `caf` (format with the structural rustfmt fork, see CONTRIBUTING.md) and review the diff.
   # - `touch **.rs && cargo +nightly clippy --tests --examples --benches --all-features`
-  # - `cargo outdated --root-deps-only`
   # - `cargo update`
+  # - `cargo outdated --root-deps-only`
   # - `cargo udeps --all-targets --all-features`
   # - `cargo audit`
   # - `cargo crev crate verify --show-all --recursive` and review.
@@ -44,11 +45,6 @@ package:
         all-features: true
         targets     : []
 
-
-badges:
-
-  maintenance : { status     : actively-developed      }
-  travis-ci   : { repository : najamelan/async_nursery }
 
 
 features:
