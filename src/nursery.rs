@@ -6,9 +6,12 @@ use crate::{ import::*, LocalNurse, Nurse, NurseErr, NurseryStream };
 ///
 /// Will disconnect on drop. You can close all senders by calling `close_nursery`.
 ///
+/// As a [`Sink`], closing it (eg. at the end of `SinkExt::forward`) disconnects only this
+/// `Nursery`, like dropping it. Other clones can still spawn.
+///
 /// Will implement async_executor traits if the executor does. Forwards [`Timer`], [`TokioIo`],
 /// [`YieldNow`] and [`SpawnBlocking`]. Note that the nursery doesn't actually manage the
-/// tasks spawned via `SpawnBlocking`. It just let's you use that functionality of the wrapped
+/// tasks spawned via `SpawnBlocking`. It just lets you use that functionality of the wrapped
 /// executor.
 //
 #[ cfg_attr( nightly, doc(cfg( feature = "implementation" )) ) ]
@@ -19,6 +22,12 @@ pub struct Nursery<S, Out>
 	spawner: S                                  ,
 	tx     : UnboundedSender< JoinHandle<Out> > ,
 }
+
+
+// Nursery never pins its fields, so it doesn't matter whether the executor is Unpin. This lets the
+// Sink impls get `&mut self` to disconnect.
+//
+impl<S, Out> Unpin for Nursery<S, Out> {}
 
 
 impl<S, Out> Clone for Nursery<S, Out> where S: Clone
@@ -167,12 +176,6 @@ impl<S, Out> Sink< FutureObj<'static, Out> > for Nursery<S, Out>
 
 	fn start_send( self: Pin<&mut Self>, fut: FutureObj<'static, Out> ) -> Result<(), Self::Error>
 	{
-		if self.tx.is_closed()
-		{
-			return Err( NurseErr::Closed );
-		}
-
-
 		self.nurse_obj(fut)
 	}
 
@@ -183,12 +186,12 @@ impl<S, Out> Sink< FutureObj<'static, Out> > for Nursery<S, Out>
 	}
 
 
-	/// This is a no-op. If you want to disconnect, just drop this `Nursery`. If you want to
-	/// close the NurseryStream, call [`Nursery::close_nursery`].
+	/// Disconnects this `Nursery`, like dropping it: it can no longer spawn, but other clones still
+	/// can. To stop all of them, call [`Nursery::close_nursery`].
 	//
 	fn poll_close( self: Pin<&mut Self>, _cx: &mut Context<'_> ) -> Poll< Result<(), Self::Error> >
 	{
-		self.close_nursery();
+		self.get_mut().tx.disconnect();
 
 		Poll::Ready( Ok(()) )
 	}
@@ -219,12 +222,6 @@ impl<S, Out> Sink< LocalFutureObj<'static, Out> > for Nursery<S, Out>
 
 	fn start_send( self: Pin<&mut Self>, fut: LocalFutureObj<'static, Out> ) -> Result<(), Self::Error>
 	{
-		if self.tx.is_closed()
-		{
-			return Err( NurseErr::Closed );
-		}
-
-
 		self.nurse_local_obj(fut)
 	}
 
@@ -235,12 +232,12 @@ impl<S, Out> Sink< LocalFutureObj<'static, Out> > for Nursery<S, Out>
 	}
 
 
-	/// This is a no-op. If you want to disconnect, just drop this `Nursery`. If you want to
-	/// close the NurseryStream, call [`Nursery::close_nursery`].
+	/// Disconnects this `Nursery`, like dropping it: it can no longer spawn, but other clones still
+	/// can. To stop all of them, call [`Nursery::close_nursery`].
 	//
 	fn poll_close( self: Pin<&mut Self>, _cx: &mut Context<'_> ) -> Poll< Result<(), Self::Error> >
 	{
-		self.close_nursery();
+		self.get_mut().tx.disconnect();
 
 		Poll::Ready( Ok(()) )
 	}

@@ -2,7 +2,7 @@
 // Tested:
 //
 // ✔ Verify close_nursery works.
-// - test Sink impl.
+// ✔ Sink: forward spawns the tasks, closing disconnects only that clone.
 // ✔ Verify traits are all available on Nursery.
 //
 #![ cfg(not( target_arch = "wasm32" )) ]
@@ -51,6 +51,39 @@ async fn traits() -> DynResult<()>
 	drop( nursery );
 
 	output.await;
+
+	Ok(())
+}
+
+
+
+// Sink: forward spawns every task, then closes the sink. That only disconnects the clone we forwarded
+// into, the original can still spawn. The stream ends once the original is dropped too.
+//
+#[ async_std::test ]
+//
+async fn sink_close_disconnects_clone() -> DynResult<()>
+{
+	let     (nursery, output) = Nursery::new( AsyncStd );
+	let mut clone             = nursery.clone();
+	let     tasks             = futures::stream::iter( vec!
+	[
+		futures::task::FutureObj::new( Box::new(async { 1 }) ),
+		futures::task::FutureObj::new( Box::new(async { 2 }) ),
+	]);
+
+	tasks.map(Ok).forward( &mut clone ).await?;
+
+	assert_eq!( clone  .nurse(async { 3 }), Err(NurseErr::Closed) );
+	assert_eq!( nursery.nurse(async { 4 }), Ok(())                );
+
+	drop( nursery );
+
+	let mut outputs: Vec<i32> = output.collect().await;
+
+	outputs.sort_unstable();
+
+	assert_eq!( outputs, vec![1, 2, 4] );
 
 	Ok(())
 }
