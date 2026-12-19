@@ -72,11 +72,11 @@ In Rust it is common to propagate errors up the call stack. If you spawn a task 
 With [cargo add](https://github.com/killercup/cargo-edit):
 `cargo add async_nursery`
 
-With [cargo yaml](https://gitlab.com/storedbox/cargo-yaml):
+With [cargo yml](https://github.com/najamelan/cargo-yml):
 ```yaml
 dependencies:
 
-   async_nursery: ^0.7
+   async_nursery: 0.7
 ```
 
 With Cargo.toml
