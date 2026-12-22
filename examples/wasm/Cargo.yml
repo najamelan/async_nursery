@@ -14,7 +14,7 @@ lib:
 
 dependencies:
 
-  async_executors   : { version: 0.8, features: [ bindgen ] }
+  async_executors   : { version: 0.9, features: [ bindgen ] }
   async_nursery     : { path: ../.. }
   futures-timer     : { version: 3, features: [ wasm-bindgen ] }
 

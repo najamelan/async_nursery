@@ -76,14 +76,14 @@ With [cargo yml](https://github.com/najamelan/cargo-yml):
 ```yaml
 dependencies:
 
-   async_nursery: 0.7
+   async_nursery: 0.8
 ```
 
 With Cargo.toml
 ```toml
 [dependencies]
 
-   async_nursery = "0.7"
+   async_nursery = "0.8"
 ```
 
 ### Upgrade
@@ -166,7 +166,7 @@ Another possibility is using `collect` to gain a collection of all returned valu
 
 ### Panics
 
-Nursery has no special handling of panics. If your task panics, the panic propagates to the task that awaits the `JoinHandle`s from _async_executors_, so the one that awaits the `NurseryStream`. With _async-std_ the worker thread of the executor also unwinds. If you want a resilient application that works on all executors, use the `catch_unwind` combinator from the futures library. Again using `TryStreamExt::try_next` you can bail early if one task panics.
+Nursery has no special handling of panics. If your task panics, the panic propagates with its original payload to the task that awaits the `JoinHandle`s from _async_executors_, so the one that awaits the `NurseryStream`. The executor keeps running. If you want a resilient application that works on all executors, use the `catch_unwind` combinator from the futures library. Again using `TryStreamExt::try_next` you can bail early if one task panics.
 
 ### Differences with FuturesUnordered
 

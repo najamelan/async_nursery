@@ -1,7 +1,7 @@
 # Generated from Cargo.yml by the cargo-yml plugin. Do not edit by hand: change Cargo.yml instead.
 
 [package]
-version = "0.7.0"
+version = "0.8.0"
 name = "async_nursery"
 authors = ["Naja Melan <najamelan@autistici.org>"]
 description = "Primitive for structured concurrency"
@@ -28,7 +28,7 @@ not_wasm = []
 futures-channel = { version = "0.3", default-features = false, features = ["std"] }
 futures-task = { version = "0.3", default-features = false, features = ["alloc"] }
 futures = { version = "0.3", default-features = false, optional = true }
-async_executors = { version = "0.8", optional = true }
+async_executors = { version = "0.9", optional = true }
 tracing-futures = { version = "0.2", optional = true, features = ["futures-03"] }
 
 [dev-dependencies]
@@ -39,14 +39,14 @@ tracing-subscriber = { version = "0.3", default-features = false, features = ["f
 tracing_crate = { version = "0.1", package = "tracing" }
 
 [target.'cfg(not( target_arch = "wasm32" ))'.dev-dependencies]
-async_executors = { version = "0.8", features = ["async_std", "tokio_ct", "tokio_tp"] }
+async_executors = { version = "0.9", features = ["async_std", "tokio_ct", "tokio_tp"] }
 async-std = { version = "1", features = ["attributes"] }
 indicatif = "0.18"
 log = "0.4"
 rand = "0.10"
 
 [target.'cfg( target_arch = "wasm32" )'.dev-dependencies]
-async_executors = { version = "0.8", features = ["bindgen"] }
+async_executors = { version = "0.9", features = ["bindgen"] }
 futures-timer = { version = "3", features = ["wasm-bindgen"] }
 wasm-bindgen-test = "0.3"
 
