@@ -1,8 +1,16 @@
 # async_nursery - CHANGELOG
 
-## [Unreleased]
+## [0.8.0] - 2026-12-22
 
-  [Unreleased]: https://github.com/najamelan/async_nursery/compare/0.7.0...dev
+  [0.8.0]: https://github.com/najamelan/async_nursery/compare/0.7.0...0.8.0
+
+### Updated
+  - **BREAKING**: Updated _async_executors_ to 0.9. When a task panics on `TokioCt` or `TokioTp`, awaiting the
+    `NurseryStream` now resumes the panic with its original payload, like on the other executors. Before, it
+    panicked with a new message.
+
+### Fixed
+  - README: when a task panics on _async-std_, the worker thread doesn't unwind, the executor keeps running.
 
 ## [0.7.0] - 2026-12-17
 

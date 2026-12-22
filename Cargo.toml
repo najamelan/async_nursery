@@ -1,51 +1,57 @@
-# Auto-generated from "Cargo.yml"
-[build-dependencies]
-rustc_version = "^0.4"
+# Generated from Cargo.yml by the cargo-yml plugin. Do not edit by hand: change Cargo.yml instead.
+
+[package]
+version = "0.8.0"
+name = "async_nursery"
+authors = ["Naja Melan <najamelan@autistici.org>"]
+description = "Primitive for structured concurrency"
+documentation = "https://docs.rs/async_nursery"
+repository = "https://github.com/najamelan/async_nursery"
+readme = "README.md"
+keywords = ["async", "executor", "futures"]
+categories = ["asynchronous", "concurrency"]
+license = "Unlicense"
+edition = "2024"
+exclude = []
+
+[package.metadata.docs.rs]
+all-features = true
+targets = []
+
+[features]
+default = ["not_wasm", "implementation"]
+implementation = ["futures", "async_executors"]
+tracing = ["tracing-futures", "async_executors?/tracing", "futures"]
+not_wasm = []
 
 [dependencies]
-[dependencies.async_executors]
-optional = true
-version = "^0.8"
-
-[dependencies.futures]
-default-features = false
-optional = true
-version = "^0.3"
-
-[dependencies.futures-channel]
-default-features = false
-features = ["std"]
-version = "^0.3"
-
-[dependencies.futures-task]
-default-features = false
-features = ["alloc"]
-version = "^0.3"
-
-[dependencies.tracing-futures]
-features = ["futures-03"]
-optional = true
-version = "^0.2"
+futures-channel = { version = "0.3", default-features = false, features = ["std"] }
+futures-task = { version = "0.3", default-features = false, features = ["alloc"] }
+futures = { version = "0.3", default-features = false, optional = true }
+async_executors = { version = "0.9", optional = true }
+tracing-futures = { version = "0.2", optional = true, features = ["futures-03"] }
 
 [dev-dependencies]
-futures-timer = "^3"
+tokio = { version = "1", features = ["sync"] }
+futures = { version = "0.3", default-features = true }
+futures-timer = "3"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter"] }
+tracing_crate = { version = "0.1", package = "tracing" }
 
-[dev-dependencies.futures]
-default-features = true
-version = "^0.3"
+[target.'cfg(not( target_arch = "wasm32" ))'.dev-dependencies]
+async_executors = { version = "0.9", features = ["async_std", "tokio_ct", "tokio_tp"] }
+async-std = { version = "1", features = ["attributes"] }
+indicatif = "0.18"
+log = "0.4"
+rand = "0.10"
 
-[dev-dependencies.tokio]
-features = ["sync"]
-version = "^1"
+[target.'cfg( target_arch = "wasm32" )'.dev-dependencies]
+async_executors = { version = "0.9", features = ["bindgen"] }
+futures-timer = { version = "3", features = ["wasm-bindgen"] }
+wasm-bindgen-test = "0.3"
 
-[dev-dependencies.tracing-subscriber]
-default-features = false
-features = ["fmt", "env-filter"]
-version = "^0.3"
-
-[dev-dependencies.tracing_crate]
-package = "tracing"
-version = "^0.1"
+[build-dependencies]
+rustc_version = "0.4"
 
 [[example]]
 name = "cancel_coop"
@@ -106,56 +112,3 @@ required-features = ["not_wasm"]
 [[example]]
 name = "tracing"
 required-features = ["not_wasm", "tracing"]
-
-[features]
-default = ["not_wasm", "implementation"]
-implementation = ["futures", "async_executors"]
-not_wasm = []
-tracing = ["tracing-futures", "async_executors?/tracing", "futures"]
-
-[package]
-authors = ["Naja Melan <najamelan@autistici.org>"]
-categories = ["asynchronous", "concurrency"]
-description = "Primitive for structured concurrency"
-documentation = "https://docs.rs/async_nursery"
-edition = "2024"
-exclude = []
-keywords = ["async", "executor", "futures"]
-license = "Unlicense"
-name = "async_nursery"
-readme = "README.md"
-repository = "https://github.com/najamelan/async_nursery"
-version = "0.7.0"
-
-[package.metadata]
-[package.metadata.docs]
-[package.metadata.docs.rs]
-all-features = true
-targets = []
-
-[target]
-[target."cfg( target_arch = \"wasm32\" )"]
-[target."cfg( target_arch = \"wasm32\" )".dev-dependencies]
-wasm-bindgen-test = "^0.3"
-
-[target."cfg( target_arch = \"wasm32\" )".dev-dependencies.async_executors]
-features = ["bindgen"]
-version = "^0.8"
-
-[target."cfg( target_arch = \"wasm32\" )".dev-dependencies.futures-timer]
-features = ["wasm-bindgen"]
-version = "^3"
-
-[target."cfg(not( target_arch = \"wasm32\" ))"]
-[target."cfg(not( target_arch = \"wasm32\" ))".dev-dependencies]
-indicatif = "^0.18"
-log = "^0.4"
-rand = "^0.10"
-
-[target."cfg(not( target_arch = \"wasm32\" ))".dev-dependencies.async-std]
-features = ["attributes"]
-version = "^1"
-
-[target."cfg(not( target_arch = \"wasm32\" ))".dev-dependencies.async_executors]
-features = ["async_std", "tokio_ct", "tokio_tp"]
-version = "^0.8"
